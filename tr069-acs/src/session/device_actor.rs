@@ -8,7 +8,10 @@ use crate::{
         device::{DeviceBmc, DeviceForCreate},
         ModelManager,
     },
-    session::cwmp_session::{CWMPSession, CWMPStateAction},
+    session::{
+        cwmp_session::{CWMPSession, CWMPStateAction},
+        device_manager::DeviceKey,
+    },
 };
 use kameo::{message::Message, Actor};
 use tracing::info;
@@ -17,10 +20,11 @@ use tracing::info_span;
 #[derive(Actor)]
 pub struct DeviceActor {
     //Identity
-    device_id: String,
-    serial_number: String,
-    manufacture_oui: String,
-    product_class: String,
+    //device_id: String,
+    //serial_number: String,
+    //manufacture_oui: String,
+    //product_class: String,
+    id: DeviceKey,
 
     // SessionID
     session_id: Option<String>,
@@ -31,14 +35,15 @@ pub struct DeviceActor {
 }
 
 impl DeviceActor {
-    pub fn new(session_id: String, mm: ModelManager) -> Self {
+    pub fn new(id: DeviceKey, mm: ModelManager) -> Self {
         Self {
-            device_id: String::new(),
-            serial_number: String::new(),
-            manufacture_oui: String::new(),
-            product_class: String::new(),
-            session_id: Some(session_id.clone()),
-            state: CWMPSession::new(session_id.clone()),
+            //device_id: String::new(),
+            //serial_number: String::new(),
+            //manufacture_oui: String::new(),
+            //product_class: String::new(),
+            id,
+            session_id: None,
+            state: CWMPSession::new("".to_string()),
             mm: Arc::new(mm),
         }
     }

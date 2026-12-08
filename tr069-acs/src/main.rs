@@ -1,9 +1,6 @@
 use dioxus::prelude::*;
-// Launch axum on the server
 #[cfg(feature = "server")]
 use tokio::runtime::Runtime;
-// use tr
-//use dioxus_logger::tracing::{info, Level};
 
 mod config;
 mod ctx;
