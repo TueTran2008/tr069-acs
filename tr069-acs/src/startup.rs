@@ -1,28 +1,20 @@
 use crate::{
     cwmp_msg::{CWMPMsg, Envelope},
-    model::{device::Device, ModelManager},
     session::{
         consts::{SESSION_EXPIRE_TIME, SESSION_KEY},
         device_actor::DeviceActor,
         device_manager::{DeviceKey, DeviceSessionManager},
     },
 };
-use axum::{
-    extract::State,
-    http::{self, status::InvalidStatusCode},
-    routing::post,
-};
+use axum::{extract::State, routing::post};
 use axum::{response::IntoResponse, Router};
 use kameo::actor::ActorRef;
-use reqwest::StatusCode;
-//use reqwest::StatusCode;
 use std::sync::Arc;
 use tokio::{net::TcpListener, sync::RwLock};
 use tower_http::trace::TraceLayer;
 use tower_sessions::{cookie::time::Duration, Expiry, MemoryStore, Session, SessionManagerLayer};
 //use tracing::instrument;
 use tracing_log::log::info;
-use uuid::Uuid;
 
 const SESSION_ID: &str = "session_id";
 // Global variable shared between thread and handler
@@ -64,8 +56,7 @@ pub async fn xml_request_handler(
     session: Session,
     payload: Envelope,
 ) -> impl IntoResponse {
-    let session_id = session.get::<String>("session_id").await;
-    let device: ActorRef<DeviceActor>;
+    //let session_id = session.get::<String>("session_id").await;
 
     let key = match payload.get_msg_type() {
         Some(CWMPMsg::Inform(inform)) => {
@@ -99,6 +90,8 @@ pub async fn xml_request_handler(
             device_key_in_session
         }
     };
+
+    let device: ActorRef<DeviceActor> = state.device_manager.read().await.get_or_register(&key);
 
     //match session_id {
     //    Ok(session_id) => {
